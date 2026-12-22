@@ -101,7 +101,7 @@ draft: false
 
 ```bash
 npm run build
-npm run deploy:cf
+npx wrangler pages deploy dist --project-name cyx66-blog
 ```
 
 第一次会打开浏览器登录 Cloudflare。也可以在 Dashboard 创建 Pages 项目，选择 **Direct Upload**，把 `dist` 文件夹拖进去。
