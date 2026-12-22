@@ -1,0 +1,12 @@
+---
+import { tagHref } from "../utils/posts";
+
+interface Props {
+  tags: string[];
+}
+
+const { tags } = Astro.props;
+---
+<div class="tag-list">
+  {tags.map((tag) => <a class="tag tag-link" href={tagHref(tag)}>{tag}</a>)}
+</div>

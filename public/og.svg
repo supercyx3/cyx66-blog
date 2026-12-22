@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f4f0e8"/>
+  <circle cx="1030" cy="80" r="190" fill="#ed5a36"/>
+  <circle cx="1090" cy="540" r="110" fill="#173f3a"/>
+  <path d="M70 520h760" stroke="#173f3a" stroke-width="2" stroke-dasharray="8 10"/>
+  <text x="70" y="140" font-family="Arial, sans-serif" font-size="22" letter-spacing="4" fill="#173f3a">PERSONAL NOTES · EST. 2026</text>
+  <text x="62" y="315" font-family="Georgia, 'Times New Roman', serif" font-size="112" font-weight="700" fill="#1d1d1b">66号记事本</text>
+  <text x="70" y="398" font-family="Arial, sans-serif" font-size="34" fill="#55524b">把想法，写成可以回访的地方。</text>
+  <text x="70" y="566" font-family="Arial, sans-serif" font-size="24" fill="#173f3a">cyx66.cc.cd</text>
+  <text x="1060" y="575" text-anchor="end" font-family="Arial, sans-serif" font-size="20" letter-spacing="3" fill="#173f3a">CYCLING THROUGH IDEAS</text>
+</svg>

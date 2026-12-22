@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../consts";
+---
+<BaseLayout title="关于" description="关于 cyx 和 66号记事本。">
+  <section class="page-hero container">
+    <p class="eyebrow"><span class="eyebrow-dot"></span>ABOUT THE AUTHOR</p>
+    <h1>你好，我是<br /><em>cyx。</em></h1>
+    <p class="page-lede">一个喜欢折腾工具、写点东西，也努力把生活过得具体一点的人。</p>
+  </section>
+
+  <section class="section container section-tight">
+    <div class="about-grid">
+      <div class="about-portrait" aria-hidden="true">
+        <div class="portrait-card">
+          <span class="portrait-number">66</span>
+          <span class="portrait-caption">CURIOUS<br />BY DEFAULT</span>
+        </div>
+      </div>
+      <div class="about-copy">
+        <h2>这个站点为什么存在？</h2>
+        <p>
+          我把这里当作一本公开的笔记本。有些内容经过整理，有些只是当时的思考。
+          我希望它不只是一个展示页，而是一个能随着时间生长的个人空间。
+        </p>
+        <h2>会写什么？</h2>
+        <p>
+          主要围绕技术实践、数字工具、个人项目和日常生活。文章会尽量写清楚背景、过程和结果，
+          也会注明哪些只是尚未验证的想法。
+        </p>
+        <h2>怎么联系我？</h2>
+        <p>
+          欢迎通过邮箱 <a href={`mailto:${SITE.email}`}>{SITE.email}</a> 交流。
+          也可以在 RSS 阅读器里订阅 <a href="/rss.xml">本站的 RSS</a>。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

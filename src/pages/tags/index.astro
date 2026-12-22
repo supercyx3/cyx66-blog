@@ -1,0 +1,31 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { isPublished, tagHref } from "../../utils/posts";
+
+const posts = (await getCollection("blog")).filter(isPublished);
+const counts = new Map<string, number>();
+posts.forEach((post) => {
+  post.data.tags.forEach((tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1));
+});
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+---
+<BaseLayout title="标签" description="按主题浏览 66号记事本。">
+  <section class="page-hero container">
+    <p class="eyebrow"><span class="eyebrow-dot"></span>TOPIC INDEX</p>
+    <h1>标签索引</h1>
+    <p class="page-lede">从感兴趣的话题开始。</p>
+  </section>
+  <section class="section container section-tight">
+    <div class="tag-cloud">
+      {
+        tags.map(([tag, count]) => (
+          <a class="tag-cloud-item" href={tagHref(tag)}>
+            <span>{tag}</span>
+            <small>{count}</small>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

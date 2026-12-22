@@ -1,0 +1,19 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostList from "../../components/PostList.astro";
+import { isPublished, sortPosts } from "../../utils/posts";
+
+const posts = sortPosts((await getCollection("blog")).filter(isPublished));
+---
+<BaseLayout title="全部文章" description="66号记事本的全部文章：技术、生活、随笔和工具。">
+  <section class="page-hero container">
+    <p class="eyebrow"><span class="eyebrow-dot"></span>WRITING ARCHIVE</p>
+    <h1>全部文章</h1>
+    <p class="page-lede">共 {posts.length} 篇 · 按发布时间倒序排列</p>
+  </section>
+
+  <section class="section container section-tight">
+    <PostList posts={posts} showFilters={true} />
+  </section>
+</BaseLayout>

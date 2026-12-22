@@ -1,0 +1,24 @@
+---
+import { SITE } from "../consts";
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="footer-logo" href="/">
+        <span>66</span>
+        {SITE.title}
+      </a>
+      <p class="footer-note">慢慢写，认真生活。这里的内容会持续更新。</p>
+    </div>
+    <div class="footer-links">
+      <a href="/blog/">全部文章</a>
+      <a href="/rss.xml">RSS 订阅</a>
+      <a href="/sitemap-index.xml">站点地图</a>
+    </div>
+    <div class="footer-meta">
+      <span>© {SITE.since}–{year} {SITE.author}</span>
+      <span>Built with Astro · Deployed on the open web</span>
+    </div>
+  </div>
+</footer>

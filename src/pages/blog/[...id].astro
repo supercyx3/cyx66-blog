@@ -1,0 +1,95 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TagList from "../../components/TagList.astro";
+import { SITE } from "../../consts";
+import { formatDate, formatIsoDate, isPublished, postHref, readingTime, sortPosts } from "../../utils/posts";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.filter(isPublished).map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, date, updated, tags } = post.data;
+const allPosts = sortPosts((await getCollection("blog")).filter(isPublished));
+const currentIndex = allPosts.findIndex((item) => item.id === post.id);
+const newer = allPosts[currentIndex - 1];
+const older = allPosts[currentIndex + 1];
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  type="article"
+  publishedTime={date}
+>
+  <article class="article-shell container">
+    <header class="article-header">
+      <a class="back-link" href="/blog/">← 返回文章列表</a>
+      <div class="article-kicker">
+        <span>{formatDate(date)}</span>
+        <span class="kicker-dot">/</span>
+        <span>约 {readingTime(post.body)} 分钟</span>
+        {updated && <span class="updated-badge">更新于 {formatDate(updated)}</span>}
+      </div>
+      <h1>{title}</h1>
+      <p class="article-description">{description}</p>
+      <div class="article-meta">
+        <div class="author-chip">
+          <span class="author-avatar" aria-hidden="true">66</span>
+          <div>
+            <strong>{SITE.author}</strong>
+            <small>写于 {formatIsoDate(date)}</small>
+          </div>
+        </div>
+        <TagList tags={tags} />
+      </div>
+    </header>
+
+    <div class:list={["article-layout", { "has-toc": toc.length > 1 }]}>
+      <aside class="toc" aria-label="文章目录">
+        {
+          toc.length > 1 && (
+            <>
+              <p>目录</p>
+              <nav>
+                {toc.map((heading) => (
+                  <a class:list={["toc-item", { "toc-sub": heading.depth === 3 }]} href={`#${heading.slug}`}>
+                    {heading.text}
+                  </a>
+                ))}
+              </nav>
+            </>
+          )
+        }
+      </aside>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    <footer class="article-footer">
+      <div class="article-end-mark" aria-hidden="true"><span>66</span></div>
+      <p>谢谢你读到这里。</p>
+      <div class="article-nav">
+        {newer ? (
+          <a class="article-nav-card" href={postHref(newer)}>
+            <small>← 上一篇</small>
+            <strong>{newer.data.title}</strong>
+          </a>
+        ) : <span></span>}
+        {older ? (
+          <a class="article-nav-card article-nav-card--right" href={postHref(older)}>
+            <small>下一篇 →</small>
+            <strong>{older.data.title}</strong>
+          </a>
+        ) : <span></span>}
+      </div>
+    </footer>
+  </article>
+</BaseLayout>

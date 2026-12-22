@@ -1,0 +1,27 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostList from "../../components/PostList.astro";
+import { isPublished, sortPosts } from "../../utils/posts";
+
+export async function getStaticPaths() {
+  const posts = sortPosts((await getCollection("blog")).filter(isPublished));
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag },
+    props: { tag, posts: posts.filter((post) => post.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+<BaseLayout title={`标签：${tag}`} description={`66号记事本中关于「${tag}」的文章。`}>
+  <section class="page-hero container">
+    <p class="eyebrow"><span class="eyebrow-dot"></span>TOPIC</p>
+    <h1>#{tag}</h1>
+    <p class="page-lede">共 {posts.length} 篇文章 · <a href="/tags/">查看全部标签</a></p>
+  </section>
+  <section class="section container section-tight">
+    <PostList posts={posts} />
+  </section>
+</BaseLayout>

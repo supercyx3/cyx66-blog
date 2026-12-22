@@ -1,0 +1,26 @@
+{
+  "name": "cyx66-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small, fast, Chinese-first personal blog built with Astro.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "deploy:cf": "npm run build && npx wrangler pages deploy dist --project-name cyx66-blog"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

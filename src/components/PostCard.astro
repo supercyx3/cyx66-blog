@@ -1,0 +1,29 @@
+---
+import type { Post } from "../utils/posts";
+import { formatDate, postHref, readingTime } from "../utils/posts";
+
+interface Props {
+  post: Post;
+  index?: number;
+  featured?: boolean;
+}
+
+const { post, index = 0, featured = false } = Astro.props;
+const { title, description, date, tags } = post.data;
+---
+<article class:list={["post-card", { "post-card--featured": featured }]} data-post-card>
+  <a class="post-card-link" href={postHref(post)} aria-label={`阅读：${title}`}></a>
+  <div class="post-card-top">
+    <span class="post-number">{String(index + 1).padStart(2, "0")}</span>
+    <span class="post-date">{formatDate(date)}</span>
+  </div>
+  <h3>{title}</h3>
+  <p>{description}</p>
+  <div class="post-card-bottom">
+    <div class="tag-list">
+      {tags.slice(0, 2).map((tag) => <span class="tag">{tag}</span>)}
+    </div>
+    <span class="read-time">{readingTime(post.body)} 分钟</span>
+  </div>
+  <span class="post-arrow" aria-hidden="true">↗</span>
+</article>
