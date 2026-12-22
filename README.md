@@ -69,10 +69,9 @@ draft: false
 
 - `src/consts.ts`：站名、简介、作者、邮箱、导航
 - `astro.config.mjs`：`site` 域名
-- `public/CNAME`：GitHub Pages 自定义域名
 - `src/styles/global.css`：颜色、字体、间距与响应式样式
 
-如果以后更换域名，需要同时修改 `astro.config.mjs` 的 `site`、`src/consts.ts` 的 `url` 和 `public/CNAME`。
+如果以后更换域名，需要同时修改 `astro.config.mjs` 的 `site` 和 `src/consts.ts` 的 `url`。
 
 ## 部署到 Cloudflare Pages
 
@@ -107,23 +106,6 @@ npx wrangler pages deploy dist --project-name cyx66-blog
 第一次会打开浏览器登录 Cloudflare。也可以在 Dashboard 创建 Pages 项目，选择 **Direct Upload**，把 `dist` 文件夹拖进去。
 
 Direct Upload 项目之后不能切换成 Git 自动部署；长期维护更推荐方式一。
-
-### 方式三：GitHub Pages
-
-仓库已包含 `.github/workflows/deploy.yml` 和 `public/CNAME`。
-
-1. 把代码推送到 GitHub 的 `main` 分支。
-2. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
-3. 等待 Actions 完成首次部署。
-4. 到 DNS 面板添加 CNAME：
-
-   | 类型 | 主机记录 | 值 |
-   | --- | --- | --- |
-   | `CNAME` | `cyx66` | `<github-username>.github.io` |
-
-5. 在 GitHub 仓库的 Pages 设置里填写 Custom domain：`cyx66.cc.cd`，并开启 **Enforce HTTPS**。
-
-> GitHub Pages 对自定义域名只支持 `CNAME`，并且要求域名本身已有 CNAME 能力。不要添加 A 记录；如果 DNSHE 面板不支持该 CNAME，改用 Cloudflare Pages 或 Vercel。
 
 ## 部署到 Vercel（备选）
 
@@ -162,7 +144,7 @@ dig cyx66.cc.cd CNAME +short
 
 **以后想换域名怎么办？**
 
-修改 `astro.config.mjs`、`src/consts.ts`、`public/CNAME` 三处，重新部署，再在新平台绑定域名即可。
+修改 `astro.config.mjs`、`src/consts.ts` 两处，重新部署，再在新平台绑定域名即可。
 
 ## 目录结构
 
