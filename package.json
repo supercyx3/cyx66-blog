@@ -9,7 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "deploy:cf": "npm run build && npx wrangler pages deploy dist --project-name cyx66-blog"
+    "deploy:cf": "npm run build && npx wrangler pages deploy dist --project-name cyx66-blog-pages --branch main --commit-dirty=true"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
