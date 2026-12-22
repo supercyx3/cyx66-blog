@@ -52,6 +52,7 @@ const socialImage = new URL(image, SITE.url);
       (() => {
         const saved = localStorage.getItem("cyx66-theme");
         const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.classList.add("js");
         document.documentElement.dataset.theme = saved || (prefersDark ? "dark" : "light");
       })();
     </script>
@@ -59,6 +60,8 @@ const socialImage = new URL(image, SITE.url);
   <body>
     <a class="skip-link" href="#main">跳到正文</a>
     <div class="paper-grain" aria-hidden="true"></div>
+    <div class="scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
+    <div class="cursor-aura" data-cursor-aura aria-hidden="true"></div>
     <Header />
     <main id="main">
       <slot />
@@ -86,6 +89,135 @@ const socialImage = new URL(image, SITE.url);
       });
 
       syncThemeButton();
+    </script>
+    <script>
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* Scroll reveal: elements get a small, staggered entrance the first time they enter view. */
+      const revealItems = document.querySelectorAll<HTMLElement>("[data-reveal]");
+      if (reduceMotion) {
+        revealItems.forEach((item) => item.classList.add("is-visible"));
+      } else if ("IntersectionObserver" in window) {
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              (entry.target as HTMLElement).classList.add("is-visible");
+              revealObserver.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+        );
+        revealItems.forEach((item) => revealObserver.observe(item));
+      } else {
+        revealItems.forEach((item) => item.classList.add("is-visible"));
+      }
+
+      /* Reading progress bar. */
+      const progress = document.querySelector<HTMLElement>("[data-scroll-progress]");
+      const updateProgress = () => {
+        if (!progress) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        progress.style.transform = `scaleX(${value})`;
+      };
+      updateProgress();
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      window.addEventListener("resize", updateProgress, { passive: true });
+
+      /* Pointer aura, spotlight and tiny card tilt. Only for fine pointers. */
+      const finePointer = window.matchMedia("(pointer: fine)").matches;
+      const aura = document.querySelector<HTMLElement>("[data-cursor-aura]");
+      if (finePointer && !reduceMotion && aura) {
+        let auraX = window.innerWidth / 2;
+        let auraY = window.innerHeight / 2;
+        let targetX = auraX;
+        let targetY = auraY;
+        const tick = () => {
+          auraX += (targetX - auraX) * 0.16;
+          auraY += (targetY - auraY) * 0.16;
+          aura.style.transform = `translate3d(${auraX}px, ${auraY}px, 0)`;
+          requestAnimationFrame(tick);
+        };
+        window.addEventListener(
+          "pointermove",
+          (event) => {
+            targetX = event.clientX;
+            targetY = event.clientY;
+            aura.classList.add("is-visible");
+          },
+          { passive: true },
+        );
+        document.addEventListener("pointerleave", () => aura.classList.remove("is-visible"));
+        tick();
+      }
+
+      const spotlightCards = document.querySelectorAll<HTMLElement>("[data-spotlight], [data-post-card], [data-topic-card]");
+      spotlightCards.forEach((card) => {
+        if (!finePointer || reduceMotion) return;
+        card.addEventListener(
+          "pointermove",
+          (event) => {
+            const rect = card.getBoundingClientRect();
+            const x = ((event.clientX - rect.left) / rect.width) * 100;
+            const y = ((event.clientY - rect.top) / rect.height) * 100;
+            card.style.setProperty("--spot-x", `${x}%`);
+            card.style.setProperty("--spot-y", `${y}%`);
+            const tiltX = ((event.clientY - rect.top) / rect.height - 0.5) * -4;
+            const tiltY = ((event.clientX - rect.left) / rect.width - 0.5) * 4;
+            card.style.setProperty("--tilt-x", `${tiltX}deg`);
+            card.style.setProperty("--tilt-y", `${tiltY}deg`);
+          },
+          { passive: true },
+        );
+        card.addEventListener(
+          "pointerleave",
+          () => {
+            card.style.removeProperty("--tilt-x");
+            card.style.removeProperty("--tilt-y");
+          },
+          { passive: true },
+        );
+      });
+
+      /* Soft parallax for the hero orbs and sticker. */
+      const heroVisual = document.querySelector<HTMLElement>("[data-hero-visual]");
+      if (finePointer && !reduceMotion && heroVisual) {
+        heroVisual.addEventListener(
+          "pointermove",
+          (event) => {
+            const rect = heroVisual.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - 0.5;
+            const y = (event.clientY - rect.top) / rect.height - 0.5;
+            heroVisual.style.setProperty("--parallax-x", `${x * -18}px`);
+            heroVisual.style.setProperty("--parallax-y", `${y * -18}px`);
+          },
+          { passive: true },
+        );
+        heroVisual.addEventListener("pointerleave", () => {
+          heroVisual.style.removeProperty("--parallax-x");
+          heroVisual.style.removeProperty("--parallax-y");
+        });
+      }
+
+      /* Article TOC: highlight the heading currently in view. */
+      const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>(".toc-item")];
+      if (tocLinks.length && "IntersectionObserver" in window) {
+        const headings = tocLinks
+          .map((link) => document.querySelector<HTMLElement>(decodeURIComponent(link.hash)))
+          .filter((heading): heading is HTMLElement => Boolean(heading));
+        const tocObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const id = `#${entry.target.id}`;
+              tocLinks.forEach((link) => link.classList.toggle("is-active", link.hash === id));
+            });
+          },
+          { rootMargin: "-15% 0px -70% 0px" },
+        );
+        headings.forEach((heading) => tocObserver.observe(heading));
+      }
     </script>
   </body>
 </html>

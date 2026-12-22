@@ -1594,6 +1594,204 @@ html[data-theme="dark"] .theme-toggle .moon {
   text-align: right;
 }
 
+
+/* Interactive layer */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  width: 100%;
+  height: 3px;
+  pointer-events: none;
+  background: transparent;
+}
+
+.scroll-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--orange), #f2c94c 55%, var(--teal));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.08s linear;
+}
+
+.cursor-aura {
+  position: fixed;
+  top: -90px;
+  left: -90px;
+  z-index: 0;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--orange) 24%, transparent) 0%, transparent 68%);
+  filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  will-change: transform;
+}
+
+.cursor-aura.is-visible {
+  opacity: 1;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.post-grid [data-reveal]:nth-child(2),
+.topic-grid [data-reveal]:nth-child(2) {
+  transition-delay: 0.08s;
+}
+
+.post-grid [data-reveal]:nth-child(3),
+.topic-grid [data-reveal]:nth-child(3) {
+  transition-delay: 0.16s;
+}
+
+.post-grid [data-reveal]:nth-child(4),
+.topic-grid [data-reveal]:nth-child(4) {
+  transition-delay: 0.24s;
+}
+
+[data-post-card],
+[data-topic-card],
+[data-spotlight] {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-post-card]::before,
+[data-topic-card]::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(360px circle at var(--spot-x) var(--spot-y), color-mix(in srgb, var(--orange) 16%, transparent), transparent 55%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+[data-post-card]:hover::before,
+[data-topic-card]:hover::before {
+  opacity: 1;
+}
+
+[data-post-card] > *,
+[data-topic-card] > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-post-card]:hover,
+[data-topic-card]:hover {
+  border-color: var(--orange);
+  box-shadow: 0 16px 38px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.hero-visual {
+  --parallax-x: 0px;
+  --parallax-y: 0px;
+}
+
+.hero-visual .orb-one {
+  transform: translate3d(calc(var(--parallax-x) * 0.6), calc(var(--parallax-y) * 0.6), 0);
+  transition: transform 0.3s ease;
+}
+
+.hero-visual .orb-two {
+  transform: translate3d(calc(var(--parallax-x) * -0.45), calc(var(--parallax-y) * -0.45), 0);
+  transition: transform 0.3s ease;
+}
+
+.hero-visual .sticker-star {
+  transform: translate3d(calc(var(--parallax-x) * -0.8), calc(var(--parallax-y) * -0.8), 0) rotate(-15deg);
+  transition: transform 0.3s ease;
+}
+
+.hero-visual .sticker-note {
+  transform: translate3d(calc(var(--parallax-x) * 0.5), calc(var(--parallax-y) * 0.5), 0) rotate(8deg);
+  transition: transform 0.3s ease;
+}
+
+.note-card {
+  animation: float-note 7s ease-in-out infinite;
+}
+
+@keyframes float-note {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+.ticker-track {
+  animation-duration: 22s;
+}
+
+.toc-item.is-active {
+  color: var(--orange);
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .post-card,
+html[data-theme="dark"] .topic-card,
+html[data-theme="dark"] .note-card {
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.26);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .note-card,
+  .ticker-track {
+    animation: none !important;
+  }
+
+  .cursor-aura {
+    display: none;
+  }
+
+  [data-post-card],
+  [data-topic-card],
+  [data-spotlight] {
+    transform: none !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .cursor-aura {
+    display: none;
+  }
+}
 /* Motion */
 .reveal {
   animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
