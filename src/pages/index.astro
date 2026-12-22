@@ -3,13 +3,25 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PostCard from "../components/PostCard.astro";
 import { SITE } from "../consts";
-import { formatIsoDate, isPublished, postHref, sortPosts } from "../utils/posts";
+import { formatIsoDate, isPublished, postHref, sortPosts, tagHref } from "../utils/posts";
 
 const posts = sortPosts((await getCollection("blog")).filter(isPublished));
 const featured = posts.filter((post) => post.data.featured).slice(0, 1);
 const latest = posts.slice(0, 3);
 const heroPost = featured[0] ?? latest[0];
 const today = formatIsoDate(new Date());
+
+const tagCounts = new Map<string, number>();
+posts.forEach((post) => {
+  post.data.tags.forEach((tag) => tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1));
+});
+
+const topics = [
+  { tag: "技术", sub: "代码、部署与实践笔记" },
+  { tag: "生活", sub: "日常观察与慢节奏记录" },
+  { tag: "随笔", sub: "阶段性的想法与复盘" },
+  { tag: "工具", sub: "顺手的效率器具与折腾" },
+];
 ---
 <BaseLayout>
   <section class="hero container" data-reveal>
@@ -31,6 +43,10 @@ const today = formatIsoDate(new Date());
         <div>
           <dt>已发布</dt>
           <dd>{posts.length}<small> 篇文章</small></dd>
+        </div>
+        <div>
+          <dt>主题标签</dt>
+          <dd>{tagCounts.size}<small> 个分类</small></dd>
         </div>
         <div>
           <dt>最后更新</dt>
@@ -88,8 +104,46 @@ const today = formatIsoDate(new Date());
       </div>
       <a class="text-link" href="/blog/">全部文章 <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="post-grid">
-      {latest.map((post, index) => <PostCard post={post} index={index} />)}
+    <div class="post-grid post-grid--editorial">
+      {latest.map((post, index) => <PostCard post={post} index={index} featured={index === 0} />)}
+    </div>
+  </section>
+
+  <section class="section container reveal" data-reveal>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span>NOW &amp; GARDEN</p>
+        <h2>此刻与切片</h2>
+      </div>
+    </div>
+    <div class="bento-grid">
+      <article class="bento-card bento-card--now" data-bento-card data-spotlight data-reveal>
+        <span class="bento-kicker"><i class="status-dot"></i> NOW · 正在折腾</span>
+        <h3>持续打磨 66 号记事本</h3>
+        <p>给个人博客加上动效、全局快捷键搜索和更顺手的阅读细节，顺便整理过去攒下来的技术笔记与日常片段。</p>
+      </article>
+
+      <article class="bento-card" data-bento-card data-spotlight data-reveal>
+        <span class="bento-kicker">TOOLKIT · 常用工具</span>
+        <div class="pill-cloud">
+          <span>Astro 7</span>
+          <span>Cloudflare Pages</span>
+          <span>TypeScript</span>
+          <span>Markdown</span>
+          <span>Git</span>
+          <span>RSS</span>
+        </div>
+      </article>
+
+      <article class="bento-card bento-card--spark" data-bento-card data-spotlight data-reveal>
+        <div class="bento-spark-head">
+          <span class="bento-kicker">SPARK · 随手便签</span>
+          <button class="spark-btn" type="button" data-spark-next>换一句 ↻</button>
+        </div>
+        <blockquote class="spark-quote" data-spark-text>
+          先做出一个能跑起来的小东西，再在真实使用中慢慢把它磨亮。
+        </blockquote>
+      </article>
     </div>
   </section>
 
@@ -121,17 +175,43 @@ const today = formatIsoDate(new Date());
         <p class="eyebrow"><span class="eyebrow-dot"></span>THE INDEX</p>
         <h2>从一个主题开始</h2>
       </div>
+      <a class="text-link" href="/tags/">查看全部标签 <span aria-hidden="true">↗</span></a>
     </div>
     <div class="topic-grid">
       {
-        ["技术", "生活", "随笔", "工具"].map((tag, index) => (
-          <a class="topic-card" href={`/tags/${encodeURIComponent(tag)}/`} data-topic-card data-spotlight data-reveal>
-            <span class="topic-index">0{index + 1}</span>
-            <strong>{tag}</strong>
+        topics.map((item, index) => (
+          <a class="topic-card" href={tagHref(item.tag)} data-topic-card data-spotlight data-reveal>
+            <div class="topic-top">
+              <span class="topic-index">0{index + 1}</span>
+              <span class="topic-count">{tagCounts.get(item.tag) ?? 0} 篇</span>
+            </div>
+            <strong>{item.tag}</strong>
+            <small class="topic-sub">{item.sub}</small>
             <span class="topic-arrow" aria-hidden="true">↗</span>
           </a>
         ))
       }
     </div>
   </section>
+
+  <script>
+    const sparks = [
+      "先做出一个能跑起来的小东西，再在真实使用中慢慢把它磨亮。",
+      "写下来不是为了证明自己全懂了，而是为了给几个月后的自己留一张地图。",
+      "好工具的特点：用起来几乎感觉不到它的存在，却能让你多写一百个字。",
+      "慢一点没关系，只要这座花园每个月都在长出一点新叶子。",
+    ];
+    let sparkIndex = 0;
+    const sparkBtn = document.querySelector<HTMLButtonElement>("[data-spark-next]");
+    const sparkText = document.querySelector<HTMLElement>("[data-spark-text]");
+    sparkBtn?.addEventListener("click", () => {
+      if (!sparkText) return;
+      sparkIndex = (sparkIndex + 1) % sparks.length;
+      sparkText.style.opacity = "0";
+      window.setTimeout(() => {
+        sparkText.textContent = sparks[sparkIndex];
+        sparkText.style.opacity = "1";
+      }, 150);
+    });
+  </script>
 </BaseLayout>
